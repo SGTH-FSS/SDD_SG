@@ -15,9 +15,20 @@ index.html        las doce hojas de la presentación
 css/styles.css    estilos
 js/app.js         datos y comportamiento de las partes interactivas
 fonts/            tipografías alojadas en el propio sitio
+img/              logo de SG Tech
+favicon.png       símbolo del logo
 ```
 
-Tres voces tipográficas, cada una con un papel: la serif para lo que decide una persona, la monoespaciada sobre fondo oscuro para lo que ejecuta el agente y la sans condensada para la estructura del documento.
+## Identidad visual
+
+El portal usa la identidad de SG Tech, tomada de su sitio de referencia:
+
+- Fondo azul cielo (`#3B9AC9`) con cuadrícula fina y dos círculos en degradado de índigo a azul (`#5560AA` a `#4C87C2`).
+- Cada hoja es una tarjeta blanca de esquinas redondeadas con sombra suave.
+- Texto y botones en azul marino (`#1F3A5F`), acentos en índigo y Poppins en todo el texto.
+- Lo que ejecuta el agente se muestra en monoespaciada sobre azul marino, para distinguirlo de lo que decide una persona.
+
+Los colores viven como variables al inicio de `css/styles.css`.
 
 ## Verlo en local
 
@@ -41,4 +52,4 @@ El repositorio está enlazado a un proyecto de Vercel. Cada push a `main` public
 
 Los datos del reto son ficticios (Cordillera Tech S.A.S.). Las afirmaciones sobre SDD y sobre Claude Code están tomadas de las fuentes enlazadas en la última hoja del portal.
 
-Tipografías: Encode Sans, Source Serif 4 e IBM Plex Mono, las tres bajo licencia SIL Open Font License 1.1.
+Tipografías: Poppins e IBM Plex Mono, ambas bajo licencia SIL Open Font License 1.1. El logo es propiedad de SG Tech.

@@ -532,7 +532,7 @@
   /* Hoja 12: preguntas frecuentes                                      */
   /* ------------------------------------------------------------------ */
 
-  const plano = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const plano = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
   function pintarFaq(filtro = "") {
     const f = plano(filtro.trim());

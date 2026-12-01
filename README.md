@@ -2,6 +2,8 @@
 
 Portal de apoyo para la sesión de Spec-Driven Development (SDD) con Claude en SG Tech. Explica qué es SDD, por qué importa, en qué consiste el reto, qué se construye y con qué, por qué Claude encaja con el método y cómo se activan sus agentes.
 
+Publicado en https://sdd-sgtech.vercel.app
+
 El reto que acompaña a este portal está en [SGTH-FSS/Reto_SDD_SGTECH](https://github.com/SGTH-FSS/Reto_SDD_SGTECH).
 
 ## Cómo está hecho

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SDD con Claude: primero la especificación</title>
+  <meta name="description" content="Portal de apoyo para la sesión de Spec-Driven Development con Claude en SG Tech: qué es, por qué importa, el reto y cómo se construye.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/encode-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/source-serif-4-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="saltar" href="#h1">Saltar al contenido</a>
+
+  <header class="regla" aria-label="Navegación de la presentación">
+    <a class="regla-marca" href="#h1">SDD con Claude</a>
+    <nav class="regla-zonas" id="zonas" aria-label="Hojas"></nav>
+    <button class="regla-pantalla" id="btn-pantalla" type="button" title="Pantalla completa (tecla F)">Pantalla completa</button>
+  </header>
+
+  <main id="contenido">
+
+    <!-- HOJA 1 -->
+    <section class="hoja hoja-portada" id="h1" data-titulo="Portada">
+      <div class="hoja-in dos-col">
+        <div class="col-texto portada-texto">
+          <h1>Primero se escribe lo que el software debe hacer. Después se construye.</h1>
+          <p class="entrada">Spec-Driven Development con Claude. Sesión práctica para el Comité Primario de Operaciones TI de SG Tech.</p>
+          <p class="firma">Presenta Fernando Salazar Soto, Head of IT Projects. Diciembre de 2026.</p>
+          <p class="ayuda-teclas">Avanza con las flechas del teclado o con los números de arriba.</p>
+        </div>
+
+        <div class="col-artefacto">
+        <div class="demo" id="demo-spec">
+          <div class="papel">
+            <div class="pestana">spec.md</div>
+            <p class="md-titulo"><span class="md-marca">##</span> Regla RC5</p>
+            <p class="md-cuerpo">
+              La cotización y la solicitud pueden diferir como máximo
+              <span class="paso" role="group" aria-label="Tolerancia de la regla RC5">
+                <button type="button" id="tol-menos" aria-label="Bajar la tolerancia">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10" /></svg>
+                </button>
+                <output id="tol-valor" for="tol-menos tol-mas">2 %</output>
+                <button type="button" id="tol-mas" aria-label="Subir la tolerancia">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M8 3v10" /></svg>
+                </button>
+              </span>.
+              Si la diferencia es mayor, el agente se detiene y pide confirmación a una persona.
+            </p>
+            <p class="md-pista">Cambia el número y mira qué hace el agente con la solicitud sol-004.</p>
+          </div>
+
+          <div class="demo-puente" aria-hidden="true">
+            <svg viewBox="0 0 24 26"><path d="M12 1v22M4 15l8 9 8-9" /></svg>
+            <span>el agente ajusta el código y las pruebas</span>
+          </div>
+
+          <div class="consola" aria-live="polite">
+            <div class="pestana">oc_validar("sol-004")</div>
+            <p class="consola-caso">Bolsa de 100 horas de arquitectura de nube</p>
+            <dl class="consola-datos">
+              <div><dt>Solicitud</dt><dd>$25.000.000</dd></div>
+              <div><dt>Cotización</dt><dd>$26.500.000</dd></div>
+              <div><dt>Diferencia</dt><dd>6,0 %</dd></div>
+              <div><dt>Tolerancia vigente</dt><dd id="hero-tol">2 %</dd></div>
+            </dl>
+            <p class="sello" id="hero-sello" data-estado="confirmacion">Se detiene y pide confirmación</p>
+            <code class="consola-json" id="hero-json">confirmaciones: ["RC5"]</code>
+          </div>
+        </div>
+
+        <p class="pie-demo">Simulación con los datos reales del reto. En SDD el cambio empieza en la regla escrita; el agente ajusta el código y las pruebas para cumplirla.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOJA 2 -->
+    <section class="hoja" id="h2" data-titulo="El problema">
+      <div class="hoja-in dos-col">
+        <div class="col-texto">
+          <h2>Sin especificación, la IA adivina</h2>
+          <p>Los modelos son muy buenos completando patrones, pero no pueden leer la intención de quien pide. Con una instrucción vaga, cada vacío se llena con una suposición razonable, y los errores aparecen tarde.</p>
+          <p>El problema no es la capacidad del agente. Es que nadie le dijo, por escrito, qué significa "bien hecho".</p>
+          <p class="progreso-adivina" id="adivina-progreso">Has revisado 0 de 8 decisiones.</p>
+        </div>
+        <div class="col-artefacto">
+          <div class="consola consola-prompt">
+            <div class="pestana">instrucción de una línea</div>
+            <p class="prompt-linea">Hazme un agente que cree órdenes de compra en SAP.</p>
+          </div>
+          <p class="rotulo">Decisiones de negocio que esa línea no responde. Elige una para ver lo que dice la especificación del reto.</p>
+          <div class="adivina" id="adivina" role="group" aria-label="Decisiones sin responder"></div>
+          <div class="papel adivina-panel" id="adivina-panel" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOJA 3 -->
+    <section class="hoja" id="h3" data-titulo="Qué es SDD">
+      <div class="hoja-in">
+        <div class="cabecera-ancha">
+          <h2>Qué es Spec-Driven Development</h2>
+          <p class="entrada">Una forma de trabajar con agentes de IA en la que la especificación se escribe antes que el código y actúa como fuente de verdad. El plan, las tareas, el código y las pruebas se derivan de ella y se revisan contra ella.</p>
+        </div>
+        <div class="flujo" id="flujo">
+          <ol class="flujo-pasos" id="flujo-pasos" role="tablist" aria-label="Fases de SDD"></ol>
+          <div class="flujo-detalle" id="flujo-detalle" role="tabpanel"></div>
+        </div>
+        <p class="nota-pie">Las cuatro primeras fases son las que propone GitHub Spec Kit. La verificación con evidencia es el cierre que agregamos en este reto.</p>
+      </div>
+    </section>
+
+    <!-- HOJA 4 -->
+    <section class="hoja" id="h4" data-titulo="Por qué importa">
+      <div class="hoja-in dos-col dos-col-ancha">
+        <div class="col-artefacto">
+          <h2>Por qué importa para Operaciones TI</h2>
+          <div class="conmutador" role="group" aria-label="Comparar formas de trabajo">
+            <button type="button" class="conmutador-op" data-modo="sin" aria-pressed="false">Sin especificación</button>
+            <button type="button" class="conmutador-op" data-modo="con" aria-pressed="true">Con especificación</button>
+          </div>
+          <dl class="comparacion" id="comparacion" data-modo="con" aria-live="polite"></dl>
+        </div>
+        <aside class="col-texto criterio">
+          <h3>Con criterio</h3>
+          <ul class="lista-criterio">
+            <li><strong>Es una práctica emergente.</strong> Thoughtworks la ubicó en "Assess" (evaluar) en su radar de noviembre de 2025: vale la pena explorarla, no adoptarla a ciegas.</li>
+            <li><strong>No todo cambio la necesita.</strong> Para un ajuste pequeño, el flujo completo puede pesar más que el cambio.</li>
+            <li><strong>Escribir no es imponer.</strong> Un agente puede pasar por alto una instrucción. Lo que no admite excepción se asegura con pruebas y controles, no solo con texto.</li>
+            <li><strong>El código no sale idéntico cada vez.</strong> Lo que debe repetirse es el comportamiento que verifican las pruebas.</li>
+          </ul>
+          <h3>Tres niveles de compromiso</h3>
+          <div class="niveles" id="niveles" role="group" aria-label="Niveles de SDD"></div>
+          <p class="nivel-texto" id="nivel-texto" aria-live="polite"></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- HOJA 5 -->
+    <section class="hoja" id="h5" data-titulo="El reto">
+      <div class="hoja-in">
+        <div class="cabecera-ancha">
+          <h2>El reto: un agente para órdenes de compra</h2>
+          <p class="entrada">Hoy una analista valida de memoria y digita cada orden en SAP. El reto es un agente conversacional que lee el paquete de la compra, aplica diez controles y crea la orden en un SAP simulado. Si duda, pregunta. Si algo no cumple, bloquea.</p>
+        </div>
+        <div class="casos">
+          <div class="casos-lista" id="casos-lista" role="tablist" aria-label="Solicitudes de ejemplo"></div>
+          <div class="casos-detalle" id="casos-detalle" role="tabpanel" aria-live="polite"></div>
+          <ol class="reglas" id="reglas" aria-label="Reglas de control"></ol>
+        </div>
+        <p class="nota-pie">Empresa y datos ficticios: Cordillera Tech S.A.S. Seis solicitudes, cada una con un resultado esperado que sirve de contrato de aceptación.</p>
+      </div>
+    </section>
+
+    <!-- HOJA 6 -->
+    <section class="hoja" id="h6" data-titulo="Qué vamos a construir">
+      <div class="hoja-in dos-col">
+        <div class="col-texto">
+          <h2>Lo que vamos a construir</h2>
+          <p>Un chat en el que la analista escribe en lenguaje natural y ve todo lo que el agente hace: qué herramienta llamó, con qué datos y qué devolvió.</p>
+          <p>El modelo conversa y decide el siguiente paso. Los valores y las reglas viven en herramientas deterministas, así que el modelo no puede inventar un monto ni saltarse un control.</p>
+          <ul class="lista-simple">
+            <li>Cinco herramientas: leer, validar, construir, evidenciar y crear.</li>
+            <li>Confirmación humana resaltada cuando una regla lo exige.</li>
+            <li>Registro de control de cada intento, incluidos los bloqueados.</li>
+          </ul>
+          <p class="nota-pie">A la derecha, una simulación guionizada del caso sol-004. El agente real se construye en la sesión.</p>
+        </div>
+        <div class="col-artefacto">
+          <div class="chat" id="chat">
+            <div class="chat-barra">
+              <span>Órdenes de compra</span>
+              <button type="button" class="btn btn-sec" id="chat-reiniciar">Reiniciar</button>
+            </div>
+            <div class="chat-hilo" id="chat-hilo" aria-live="polite"></div>
+            <div class="chat-accion" id="chat-accion"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOJA 7 -->
+    <section class="hoja" id="h7" data-titulo="Con qué lo construimos">
+      <div class="hoja-in">
+        <div class="cabecera-ancha">
+          <h2>Con qué lo construimos</h2>
+          <p class="entrada">Dos mapas. El primero es la solución que queda funcionando. El segundo es la cadena de trabajo que la lleva de un documento a una URL pública. Toca cada pieza para ver su papel.</p>
+        </div>
+        <div class="mapas">
+          <div class="mapa">
+            <h3>La solución</h3>
+            <div class="mapa-nodos" id="mapa-solucion" role="group" aria-label="Componentes de la solución"></div>
+          </div>
+          <div class="mapa">
+            <h3>La cadena de trabajo</h3>
+            <div class="mapa-nodos" id="mapa-cadena" role="group" aria-label="Herramientas de la cadena de trabajo"></div>
+          </div>
+          <div class="mapa-detalle" id="mapa-detalle" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOJA 8 -->
+    <section class="hoja" id="h8" data-titulo="Por qué Claude">
+      <div class="hoja-in">
+        <div class="cabecera-ancha">
+          <h2>Por qué Claude encaja con SDD</h2>
+          <p class="entrada">SDD le pide dos cosas a un agente: que respete lo acordado y que demuestre lo que hizo. Unos mecanismos de Claude Code <strong>orientan</strong> al modelo, que decide cómo aplicarlos. Otros los <strong>impone</strong> la herramienta, decida lo que decida el modelo.</p>
+        </div>
+        <div class="filtro" id="filtro-fases" role="group" aria-label="Filtrar por fase"></div>
+        <ul class="mecanismos" id="mecanismos" aria-live="polite"></ul>
+        <p class="nota-pie">Delegar en un subagente no mejora la respuesta por sí solo y consume más uso. Un revisor nuevo sí ayuda: no vio el razonamiento que produjo el código.</p>
+      </div>
+    </section>
+
+    <!-- HOJA 9 -->
+    <section class="hoja" id="h9" data-titulo="Cómo se activan los agentes">
+      <div class="hoja-in">
+        <div class="cabecera-ancha">
+          <h2>Cómo se activan los agentes</h2>
+          <p class="entrada">Un subagente es un asistente especializado con su propio contexto, sus instrucciones, sus herramientas y sus permisos. Claude decide cuándo delegar según la descripción de cada uno, y también se le puede pedir por nombre.</p>
+        </div>
+        <div class="orquesta">
+          <div class="orquesta-mapa" id="orquesta-mapa" aria-hidden="true"></div>
+          <div class="orquesta-panel">
+            <div class="orquesta-controles">
+              <button type="button" class="btn btn-sec" id="orq-ant">Paso anterior</button>
+              <button type="button" class="btn" id="orq-sig">Paso siguiente</button>
+              <span class="orquesta-cuenta" id="orq-cuenta"></span>
+            </div>
+            <div class="orquesta-texto" id="orq-texto" aria-live="polite"></div>
+            <div class="consola consola-archivo">
+              <div class="pestana">.claude/agents/revisor.md</div>
+<pre><code>---
+name: revisor
+description: Revisa los cambios contra la especificación.
+  Úsalo después de implementar y antes de publicar.
+tools: Read, Grep, Glob
+---
+Revisas código que no escribiste. Compara los cambios
+con PRD.md y reporta solo los vacíos que afectan
+el resultado.</code></pre>
+            </div>
+          </div>
+        </div>
+        <p class="nota-pie">El recorrido exacto lo decide Claude en cada sesión. Subagentes integrados: Explore, Plan y general-purpose. Los propios son archivos Markdown en .claude/agents/.</p>
+      </div>
+    </section>
+
+    <!-- HOJA 10 -->
+    <section class="hoja" id="h10" data-titulo="La sesión en vivo">
+      <div class="hoja-in">
+        <div class="cabecera-ancha">
+          <h2>La sesión en vivo: 45 minutos</h2>
+          <p class="entrada">De un documento a una aplicación publicada y probada, con tres puntos en los que decide una persona. Toca cada bloque para ver qué pasa y qué conviene mirar.</p>
+        </div>
+        <div class="agenda">
+          <div class="agenda-barra" id="agenda-barra" role="tablist" aria-label="Bloques de la sesión"></div>
+          <div class="agenda-detalle" id="agenda-detalle" role="tabpanel" aria-live="polite"></div>
+        </div>
+        <div class="fuera">
+          <h3>Queda fuera de esta iteración</h3>
+          <ul class="lista-linea">
+            <li>Integración real con SAP</li>
+            <li>Evidencia en PDF</li>
+            <li>Lectura de Excel</li>
+            <li>Autenticación de usuarios</li>
+          </ul>
+        </div>
+        <p class="nota-pie">Los tiempos son estimados. El reloj real manda.</p>
+      </div>
+    </section>
+
+    <!-- HOJA 11 -->
+    <section class="hoja" id="h11" data-titulo="Inténtalo">
+      <div class="hoja-in dos-col">
+        <div class="col-texto">
+          <h2>Inténtalo: el reto está publicado</h2>
+          <p>La especificación y los datos están en un repositorio abierto. Cualquiera puede descargarlos e intentar el reto con su agente de programación.</p>
+          <div class="acciones">
+            <a class="btn" href="https://github.com/SGTH-FSS/Reto_SDD_SGTECH" target="_blank" rel="noopener">Abrir el repositorio del reto</a>
+            <a class="btn btn-sec" href="https://github.com/SGTH-FSS/Reto_SDD_SGTECH/archive/refs/heads/main.zip">Descargar el reto en ZIP</a>
+          </div>
+          <h3>Reglas del juego</h3>
+          <ul class="lista-simple">
+            <li>La especificación manda. Si el código la contradice, se corrige el código.</li>
+            <li>El modelo no inventa valores: todo dato sale de una herramienta.</li>
+            <li>Nada se crea sin pasar los controles.</li>
+          </ul>
+        </div>
+        <div class="col-artefacto">
+          <ol class="pasos-intento">
+            <li>Descarga o clona el repositorio.</li>
+            <li>Abre la carpeta con tu agente de programación.</li>
+            <li>Dale la instrucción de abajo y responde sus preguntas.</li>
+            <li>Aprueba el plan y exige las pruebas en verde.</li>
+            <li>Compara tu resultado con los seis casos de la sección 7.6 del PRD.</li>
+          </ol>
+          <div class="consola consola-prompt">
+            <div class="pestana">instrucción inicial
+              <button type="button" class="btn-copiar" id="btn-copiar">Copiar</button>
+            </div>
+            <p class="prompt-largo" id="prompt-inicial">Lee PRD.md completo y revisa la carpeta fixtures/. Antes de escribir código: (1) dime qué entendiste en cinco líneas, (2) lista las ambigüedades que encuentres y pregúntame, (3) propón un plan técnico y espera mi aprobación. Después divide el plan en tareas verificables, implementa una por una y demuéstrame con las pruebas que los seis casos de la sección 7.6 dan el resultado esperado.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOJA 12 -->
+    <section class="hoja" id="h12" data-titulo="Preguntas y fuentes">
+      <div class="hoja-in dos-col dos-col-ancha">
+        <div class="col-artefacto">
+          <h2>Preguntas frecuentes</h2>
+          <label class="buscador">
+            <span>Filtra por palabra</span>
+            <input type="search" id="faq-filtro" placeholder="cascada, pruebas, costo, datos" autocomplete="off">
+          </label>
+          <ul class="faq" id="faq"></ul>
+          <p class="faq-vacio" id="faq-vacio" hidden>Ninguna pregunta contiene esa palabra. Prueba con otra o borra el filtro.</p>
+        </div>
+        <aside class="col-texto fuentes">
+          <h3>Fuentes</h3>
+          <ul class="lista-fuentes">
+            <li><a href="https://github.blog/ai-and-ml/github-copilot/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/" target="_blank" rel="noopener">Spec-driven development with AI</a>. Den Delimarsky, GitHub Blog, 2 de septiembre de 2025.</li>
+            <li><a href="https://github.github.com/spec-kit/" target="_blank" rel="noopener">GitHub Spec Kit</a>. Documentación del proceso Spec, Plan, Tasks, Implement.</li>
+            <li><a href="https://www.martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html" target="_blank" rel="noopener">Understanding Spec-Driven-Development: Kiro, spec-kit, and Tessl</a>. Birgitta Böckeler, martinfowler.com, 15 de octubre de 2025.</li>
+            <li><a href="https://www.thoughtworks.com/radar/techniques/spec-driven-development" target="_blank" rel="noopener">Technology Radar: Spec-driven development</a>. Thoughtworks, noviembre de 2025.</li>
+            <li>Documentación de Claude Code:
+              <a href="https://code.claude.com/docs/en/best-practices" target="_blank" rel="noopener">buenas prácticas</a>,
+              <a href="https://code.claude.com/docs/es/sub-agents" target="_blank" rel="noopener">subagentes</a>,
+              <a href="https://code.claude.com/docs/en/permission-modes" target="_blank" rel="noopener">modo plan</a>,
+              <a href="https://code.claude.com/docs/en/skills" target="_blank" rel="noopener">skills</a>,
+              <a href="https://code.claude.com/docs/en/hooks-guide" target="_blank" rel="noopener">hooks</a>,
+              <a href="https://code.claude.com/docs/en/memory" target="_blank" rel="noopener">CLAUDE.md</a> y
+              <a href="https://code.claude.com/docs/en/chrome" target="_blank" rel="noopener">Chrome</a>.</li>
+          </ul>
+          <p class="colofon">Este portal se hizo con el mismo método: lo escribió Claude a partir de una conversación, vive en <a href="https://github.com/SGTH-FSS/SDD_SG" target="_blank" rel="noopener">GitHub</a> y se despliega en Vercel con cada push.</p>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <aside class="cajetin" aria-label="Posición en la presentación">
+    <div class="cajetin-celda cajetin-org">SG Tech<br>Operaciones TI</div>
+    <div class="cajetin-celda cajetin-hoja"><span id="caj-num">Hoja 1 de 12</span><strong id="caj-titulo">Portada</strong></div>
+    <div class="cajetin-celda cajetin-nav">
+      <button type="button" id="btn-ant" aria-label="Hoja anterior"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>
+      <button type="button" id="btn-sig" aria-label="Hoja siguiente"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
+    </div>
+  </aside>
+
+  <noscript><p class="sin-js">Este portal necesita JavaScript para sus partes interactivas.</p></noscript>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
